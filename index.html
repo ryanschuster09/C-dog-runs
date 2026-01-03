@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>C-dog runs</title>
+
+  <style>
+    :root { --bg:#0b0f14; --card:#111826; --muted:#93a4b8; --text:#e7eef8; --accent:#5eead4; --accent2:#60a5fa; --warn:#fbbf24; --danger:#fb7185; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#05070a,#0b0f14);color:var(--text)}
+    header{padding:16px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;background:rgba(11,15,20,.92);backdrop-filter: blur(10px);z-index:10}
+    h1{margin:0;font-size:16px;font-weight:900;letter-spacing:.2px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.35}
+    .wrap{display:grid;grid-template-columns: 1.15fr .85fr;gap:12px;max-width:1180px;margin:0 auto;padding:12px}
+    @media (max-width: 980px){ .wrap{grid-template-columns:1fr; } }
+
+    .card{background:linear-gradient(180deg,rgba(17,24,38,.95),rgba(17,24,38,.82));border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 14px 32px rgba(0,0,0,.35);overflow:hidden}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid rgba(255,255,255,.08);gap:8px;flex-wrap:wrap}
+    .btn{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.10);padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:800;font-size:12px}
+    .btn:hover{border-color:rgba(94,234,212,.45)}
+    .pill{font-size:12px;color:var(--muted);padding:6px 10px;border:1px solid rgba(255,255,255,.10);border-radius:999px;background:rgba(255,255,255,.04)}
+    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:12px}
+    .dow{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:6px 0}
+    .day{min-height:92px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+    .day:hover{border-color:rgba(96,165,250,.55)}
+    .dnum{font-weight:900;font-size:12px}
+    .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+    .tag{font-size:10px;padding:3px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);color:var(--muted)}
+    .tag.hard{color:#0b0f14;background:rgba(94,234,212,.95)}
+    .tag.mp{color:#0b0f14;background:rgba(96,165,250,.95)}
+    .tag.long{color:#0b0f14;background:rgba(251,191,36,.95)}
+    .tag.rest{color:#0b0f14;background:rgba(147,164,184,.85)}
+    .tag.race{color:#0b0f14;background:rgba(251,113,133,.95)}
+    .selected{outline:2px solid rgba(94,234,212,.65);border-color:rgba(94,234,212,.65)}
+    .panel{padding:12px}
+    .panel h2{margin:0;font-size:14px}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+    .section{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;margin-top:10px}
+    .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+    .v{white-space:pre-wrap;line-height:1.45;font-size:13px}
+    .note{color:var(--muted);font-size:12px;line-height:1.4}
+    .small{font-size:12px;color:var(--muted)}
+    .footer{padding:10px 12px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+    @media (max-width: 520px){ .day{min-height:78px} .tagrow{display:none} }
+
+    #installBar{display:none;position:fixed;left:12px;right:12px;bottom:12px;background:rgba(17,24,38,.96);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:10px 12px;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:999}
+    #installBar .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+<header>
+  <h1>C-dog runs • Marathon Plan</h1>
+  <div class="sub">Goal pace: <strong>10:00/mi</strong> • Race: <strong>Apr 26, 2026</strong> • Tap any day for details.</div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="toolbar">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="prev">◀ Prev</button>
+        <button class="btn" id="jump">Jump to Start</button>
+        <button class="btn" id="next">Next ▶</button>
+        <span class="pill" id="monthLabel"></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="pill">Easy: <strong>11:00–12:00</strong></span>
+        <span class="pill">Tempo: <strong>9:35–9:55</strong></span>
+      </div>
+    </div>
+    <div class="grid" id="dowRow"></div>
+    <div class="grid" id="calGrid"></div>
+    <div class="footer">
+      <div class="small">Base → Build → Peak → Taper → Race</div>
+      <div class="small">Fuel long runs: carbs + sodium every hour.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="panel">
+      <h2 id="detailTitle">Select a day</h2>
+      <div class="meta" id="detailMeta"></div>
+
+      <div class="section"><div class="k">Workout</div><div class="v" id="detailWorkout">Tap a date.</div></div>
+      <div class="section"><div class="k">Supplements</div><div class="v" id="detailSupps"></div></div>
+      <div class="section"><div class="k">Nutrition targets</div><div class="v" id="detailFood"></div></div>
+      <div class="section">
+        <div class="k">Recovery</div><div class="v" id="detailRecovery"></div>
+        <div class="note" style="margin-top:8px">If anything causes pain (sharp, changing stride), swap to easy + walk and adjust. Consistency beats hero days.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="installBar">
+  <div class="row">
+    <div>
+      <div style="font-weight:900;font-size:13px;">Install this as an app</div>
+      <div class="note">Tap “Install” to add to your home screen.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" id="installBtn">Install</button>
+      <button class="btn" id="dismissBtn">Not now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+let deferredPrompt=null;
+const installBar=document.getElementById('installBar');
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;installBar.style.display='block';});
+document.getElementById('installBtn').addEventListener('click', async ()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; installBar.style.display='none';});
+document.getElementById('dismissBtn').addEventListener('click', ()=>installBar.style.display='none');
+
+const pad2=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const fmtNice=d=>d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const diffDays=(a,b)=>Math.floor((a-b)/(24*3600*1000));
+
+const PLAN_START=new Date(2026,0,5);   // Jan 5, 2026
+const RACE_DAY=new Date(2026,3,26);    // Apr 26, 2026
+
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DOW_LONG=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const phaseForWeek=w=> w<=0?"Pre-Plan": w<=4?"Base": w<=10?"Build": w<=14?"Peak": w<=16?"Taper":"Post";
+const weekNumber=date=>Math.floor(diffDays(date,PLAN_START)/7)+1;
+
+// Long run progression for ~10:00/mi marathon goal
+const longRunMiles={Base:[6,7,8,10],Build:[10,12,13,14,15,16],Peak:[16,18,20,18],Taper:[14,8]};
+
+// Key paces
+const EASY="11:00–12:00/mi";
+const MP="10:00/mi";
+const TEMPO="9:35–9:55/mi";
+const INT="9:00–9:20/mi";  // interval-ish effort
+
+const tueWorkouts={
+  Base:()=>`Speed (gentle): Warmup 1 mi + drills\n6×200m @ ~9:00–9:15/mi effort\nRest: 200m easy walk/jog\nCooldown 1 mi\nTotal: ~3.5–5 mi`,
+  Build:()=>`Intervals: Warmup 1–1.5 mi\n5×800m @ ${INT}\nRest: 2:00 easy jog/walk\nCooldown 1 mi\nTotal: ~5.5–7 mi`,
+  Peak:()=>`VO₂ / strength: Warmup 1.5 mi\n4×1 mile @ ${INT}\nRest: 2:30 easy\nCooldown 1–1.5 mi\nTotal: ~7.5–10 mi`,
+  Taper:(w)=> (w===15)
+    ?`Sharpen: Warmup 1–1.5 mi\n4×800m @ ${INT}\nRest: 2:00 easy\nCooldown 1 mi\nTotal: ~5–6.5 mi`
+    :`Race-week pop: Warmup 1 mi\n3×400m @ ~8:45–9:05/mi\nRest: 400m easy\nCooldown 1 mi\nTotal: ~3.5–5 mi`
+};
+
+const thuWorkouts={
+  Base:(w)=>`Tempo intro: Warmup 1 mi\n${(w<=2)?'2 mi':'3 mi'} @ ${TEMPO}\nCooldown 1 mi\nTotal: ~4–5 mi`,
+  Build:(w)=>`Marathon-pace block: Warmup 1–1.5 mi\n${(w<=6)?'3 mi':'4–6 mi'} @ MP (${MP})\nCooldown 1 mi\nTotal: ~5–8.5 mi`,
+  Peak:(w)=>`MP sustained: Warmup 1.5–2 mi\n${(w<=12)?'6 mi':'8 mi'} @ MP (${MP})\nCooldown 1 mi\nTotal: ~8.5–11 mi`,
+  Taper:(w)=> (w===15)
+    ?`MP reminder: Warmup 1.5 mi\n4 mi @ MP\nCooldown 1 mi\nTotal: ~6.5 mi`
+    :`Race-week tune: Warmup 1 mi\n2–3 mi @ MP\nCooldown 1 mi\nTotal: ~4–5 mi`
+};
+
+const wedMiles=phase=> phase==="Base"?`4–5 mi easy (${EASY}) + mobility`
+  :phase==="Build"?`5–6 mi easy (${EASY}) + 4×20s strides (optional)`
+  :phase==="Peak"?`6–7 mi easy (${EASY}) + light mobility`
+  :`4–5 mi easy (${EASY})`;
+
+const friPlan=phase=> phase==="Taper"
+  ?`2–3 mi easy (${EASY}) + LIGHT strength (15–20 min): glutes/core + band work`
+  :`2–4 mi easy (${EASY}) + Strength (20–30 min): split squat, RDL, calf raises, row, core`;
+
+const sunPlan=(phase,w)=> (phase==="Taper"&&w===16)
+  ?`2–3 mi very easy + 4×20s strides OR full rest`
+  :`3–5 mi easy (${EASY}) + optional strides + early bedtime`;
+
+function supplementsFor(dayType){
+  let s=`AM (with breakfast):\n• Vitamin D3: 1000–2000 IU\n• Omega-3: 1–2g EPA/DHA\n• Multivitamin (optional)\n\nDaily:\n• Magnesium glycinate: 200–300 mg (night)\n\nRun days:\n• Electrolytes in water (esp. if sweating)`;
+  if(dayType==="long"||dayType==="race") s+=`\n\nFueling:\n• Carbs 30–45g/hr\n• Sodium 400–700 mg/hr`;
+  if(dayType==="hard") s+=`\n\nOptional:\n• Caffeine 50–100 mg pre-run (only if sleep stays good)`;
+  return s;
+}
+function nutritionFor(dayType){
+  const base=`Calories: 2000–2400 (adjust to hunger)\nProtein: 90–110g/day\nHydration: 70–100 oz/day + electrolytes`;
+  if(dayType==="rest") return `${base}\nCarbs: 180–250g\nFocus: veggies, fruit, iron-rich foods, sleep`;
+  if(dayType==="easy") return `${base}\nCarbs: 220–300g\nPost-run: 40–70g carbs + 20–30g protein`;
+  if(dayType==="hard") return `${base}\nCarbs: 280–380g\nPost-run: 60–90g carbs + 25–35g protein`;
+  if(dayType==="long") return `${base}\nCarbs: 320–450g\nDuring: 30–45g carbs/hr + sodium\nAfter: big carb meal + fluids`;
+  if(dayType==="race") return `${base}\nCarb-load Fri/Sat\nRace AM: 60–90g carbs pre-start + sodium\nDuring: gel every 30–35 min`;
+  return base;
+}
+function recoveryFor(dayType){
+  const d=`Daily (12–15 min):\n• Calf/hamstring/hip mobility 8–10 min\n• Breathwork 2–4 min\nSleep: 8–9 hours`;
+  const drive=`\n\nMood routine:\n• 10 min morning sunlight\n• Walk 10–20 min after meals\n• Post-run carbs (supports calm + recovery)`;
+  if(dayType==="hard"||dayType==="long") return `${d}\n\nPost-run: 5–10 min walk + snack ASAP\nEvening: earlier bedtime${drive}`;
+  return `${d}${drive}`;
+}
+
+function getDayPlan(date){
+  const w=weekNumber(date);
+  const phase=phaseForWeek(w);
+  const dow=date.getDay();
+  const isRaceWeek=(phase==="Taper"&&w===16);
+
+  if(fmt(date)===fmt(RACE_DAY)){
+    return {title:"RACE DAY — MARATHON",week:w,phase:"Race",type:"race",tags:["RACE"],
+      workout:`Marathon — Goal pace: ${MP}\nTarget finish: ~4:22\n\nWarmup: 8–12 min easy + 3×20s strides\nPacing: miles 1–3 at 10:05–10:10, settle into 10:00\nFuel: gel every 30–35 min + sip electrolytes regularly`,
+      supps:supplementsFor("race"),food:nutritionFor("race"),recovery:recoveryFor("race")};
+  }
+  if(w<=0){
+    return {title:"Prep Day",week:w,phase,type:"rest",tags:["PREP"],
+      workout:`Plan starts Jan 5, 2026.\nToday: walk 20–40 min OR 2 mi easy + mobility.`,
+      supps:supplementsFor("rest"),food:nutritionFor("rest"),recovery:recoveryFor("rest")};
+  }
+
+  if(dow===1) return {title:"Recovery Day",week:w,phase,type:"rest",tags:["RECOVERY"],
+    workout:isRaceWeek?`Recovery + loosen:\n• Walk 20–30 min\n• Mobility 10–15 min\n• Optional 10–15 min easy jog`
+                    :`Recovery:\n• Walk 20–30 min\n• Mobility 10–15 min\n• Optional 1–3 mi very easy`,
+    supps:supplementsFor("rest"),food:nutritionFor("rest"),recovery:recoveryFor("rest")};
+
+  if(dow===2){
+    const key=(["Base","Build","Peak","Taper"].includes(phase))?phase:"Base";
+    return {title:"Speed / Intervals",week:w,phase,type:"hard",tags:["HARD"],
+      workout:tueWorkouts[key](w),supps:supplementsFor("hard"),food:nutritionFor("hard"),recovery:recoveryFor("hard")};
+  }
+
+  if(dow===3) return {title:"Easy Aerobic",week:w,phase,type:"easy",tags:["EASY"],
+    workout:wedMiles(phase),supps:supplementsFor("easy"),food:nutritionFor("easy"),recovery:recoveryFor("easy")};
+
+  if(dow===4){
+    const key=(["Base","Build","Peak","Taper"].includes(phase))?phase:"Base";
+    return {title:(key==="Base")?"Tempo":"Marathon Pace",week:w,phase,type:"hard",tags:["MP"],
+      workout:thuWorkouts[key](w),supps:supplementsFor("hard"),food:nutritionFor("hard"),recovery:recoveryFor("hard")};
+  }
+
+  if(dow===5) return {title:"Strength + Short Easy",week:w,phase,type:"easy",tags:["EASY"],
+    workout:friPlan(phase),supps:supplementsFor("easy"),food:nutritionFor("easy"),recovery:recoveryFor("easy")};
+
+  if(dow===6){
+    if(phase==="Base"){
+      const lr=longRunMiles.Base[Math.min(w-1,3)];
+      return {title:"Long Run",week:w,phase,type:"long",tags:["LONG"],
+        workout:`Long Run: ${lr} mi @ 11:00–11:45\nPractice: sip electrolytes + 30g carbs/hr\nWalk breaks are OK early — keep effort easy.`,
+        supps:supplementsFor("long"),food:nutritionFor("long"),recovery:recoveryFor("long")};
+    }
+    if(phase==="Build"){
+      const lr=longRunMiles.Build[Math.min(Math.max(w-5,0),5)];
+      const finish=(lr>=14)?"Last 2–3 mi @ 10:15–10:30":"Optional last 1–2 mi steady";
+      return {title:"Long Run (Build)",week:w,phase,type:"long",tags:["LONG"],
+        workout:`Long Run: ${lr} mi\nFinish: ${finish}\nFuel: 30–45g carbs/hr + sodium`,
+        supps:supplementsFor("long"),food:nutritionFor("long"),recovery:recoveryFor("long")};
+    }
+    if(phase==="Peak"){
+      const lr=longRunMiles.Peak[Math.min(Math.max(w-11,0),3)];
+      const mpFinish=(lr>=18)?"Include 4–6 mi @ MP (10:00) broken as 2×2 or 3×2":"Finish last 3–4 mi steady";
+      return {title:"Long Run (Peak)",week:w,phase,type:"long",tags:["LONG","MP"],
+        workout:`Long Run: ${lr} mi\n${mpFinish}\nFuel: practice race fueling (gel every 35 min)`,
+        supps:supplementsFor("long"),food:nutritionFor("long"),recovery:recoveryFor("long")};
+    }
+    if(phase==="Taper"){
+      const lr=longRunMiles.Taper[Math.min(Math.max(w-15,0),1)];
+      const note=(w===15)?"Include 2–3 mi @ MP inside the run.":"Keep it easy; bank freshness.";
+      return {title:"Long Run (Taper)",week:w,phase,type:"long",tags:["LONG"],
+        workout:`Long Run: ${lr} mi easy\n${note}`,supps:supplementsFor("long"),food:nutritionFor("long"),recovery:recoveryFor("long")};
+    }
+  }
+
+  if(dow===0) return {title:"Easy + Strides",week:w,phase,type:"easy",tags:["EASY"],
+    workout:sunPlan(phase,w),supps:supplementsFor("easy"),food:nutritionFor("easy"),recovery:recoveryFor("easy")};
+
+  return {title:"Easy Day",week:w,phase,type:"easy",tags:["EASY"],workout:`Easy run 3–4 mi (${EASY}) + mobility`,
+    supps:supplementsFor("easy"),food:nutritionFor("easy"),recovery:recoveryFor("easy")};
+}
+
+const dowRow=document.getElementById('dowRow');
+const calGrid=document.getElementById('calGrid');
+const monthLabel=document.getElementById('monthLabel');
+const detailTitle=document.getElementById('detailTitle');
+const detailMeta=document.getElementById('detailMeta');
+const detailWorkout=document.getElementById('detailWorkout');
+const detailSupps=document.getElementById('detailSupps');
+const detailFood=document.getElementById('detailFood');
+const detailRecovery=document.getElementById('detailRecovery');
+
+function renderDow(){
+  dowRow.innerHTML="";
+  DOW.forEach(d=>{const el=document.createElement('div');el.className="dow";el.textContent=d;dowRow.appendChild(el);});
+}
+
+let viewDate=new Date(2026,0,1);
+let selectedKey=null;
+
+function dayTags(plan){
+  const tags=[];
+  if(plan.type==="race") tags.push({t:"RACE",cls:"race"});
+  else if(plan.type==="long") tags.push({t:"LONG",cls:"long"});
+  else if(plan.tags.includes("MP")) tags.push({t:"MP",cls:"mp"});
+  else if(plan.tags.includes("HARD")) tags.push({t:"HARD",cls:"hard"});
+  else if(plan.type==="rest") tags.push({t:"REC",cls:"rest"});
+  else tags.push({t:"EASY",cls:""});
+  if(plan.phase && !["Post","Pre-Plan"].includes(plan.phase)) tags.push({t:plan.phase,cls:""});
+  return tags;
+}
+
+function setDetails(date){
+  const p=getDayPlan(date);
+  detailTitle.textContent=`${fmtNice(date)} — ${p.title}`;
+  detailMeta.innerHTML="";
+  [
+    {label:"Phase",val:p.phase},
+    {label:"Week",val:(p.week<=0?"—":p.week)},
+    {label:"Day",val:DOW_LONG[date.getDay()]},
+    {label:"Type",val:p.type.toUpperCase()}
+  ].forEach(x=>{const sp=document.createElement('span');sp.className="pill";sp.innerHTML=`${x.label}: <strong>${x.val}</strong>`;detailMeta.appendChild(sp);});
+  detailWorkout.textContent=p.workout;
+  detailSupps.textContent=p.supps;
+  detailFood.textContent=p.food;
+  detailRecovery.textContent=p.recovery;
+}
+
+function renderMonth(date){
+  const y=date.getFullYear(), m=date.getMonth();
+  monthLabel.textContent=date.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  calGrid.innerHTML="";
+  const first=new Date(y,m,1);
+  const last=new Date(y,m+1,0);
+  const startDow=first.getDay();
+  const daysInMonth=last.getDate();
+
+  for(let i=0;i<startDow;i++){
+    const blank=document.createElement('div');
+    blank.className="day";
+    blank.style.visibility="hidden";
+    calGrid.appendChild(blank);
+  }
+
+  for(let d=1; d<=daysInMonth; d++){
+    const cur=new Date(y,m,d);
+    const key=fmt(cur);
+    const plan=getDayPlan(cur);
+
+    const cell=document.createElement('div');
+    cell.className="day";
+    if(key===selectedKey) cell.classList.add("selected");
+
+    const inWindow=(cur>=PLAN_START && cur<=RACE_DAY);
+    if(!inWindow && key!==fmt(RACE_DAY)) cell.style.opacity=0.65;
+
+    const dnum=document.createElement('div'); dnum.className="dnum"; dnum.textContent=d; cell.appendChild(dnum);
+    const title=document.createElement('div'); title.className="small"; title.style.color="var(--muted)"; title.textContent=plan.title; cell.appendChild(title);
+
+    const tagrow=document.createElement('div'); tagrow.className="tagrow";
+    dayTags(plan).slice(0,3).forEach(tag=>{const t=document.createElement('span'); t.className="tag "+(tag.cls||""); t.textContent=tag.t; tagrow.appendChild(t);});
+    cell.appendChild(tagrow);
+
+    if(key===fmt(RACE_DAY)){
+      cell.style.borderColor="rgba(251,113,133,.7)";
+      cell.style.boxShadow="0 0 0 2px rgba(251,113,133,.25) inset";
+    }
+
+    cell.addEventListener('click', ()=>{
+      selectedKey=key;
+      renderMonth(viewDate);
+      setDetails(cur);
+    });
+
+    calGrid.appendChild(cell);
+  }
+}
+
+document.getElementById('prev').addEventListener('click', ()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderMonth(viewDate);});
+document.getElementById('next').addEventListener('click', ()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderMonth(viewDate);});
+document.getElementById('jump').addEventListener('click', ()=>{
+  viewDate=new Date(2026,0,1);
+  selectedKey=fmt(PLAN_START);
+  renderMonth(viewDate);
+  setDetails(PLAN_START);
+});
+
+renderDow();
+selectedKey=fmt(PLAN_START);
+renderMonth(viewDate);
+setDetails(PLAN_START);
+</script>
+</body>
+</html>
